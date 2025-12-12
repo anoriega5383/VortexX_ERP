@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-3xl font-bold text-slate-800 mb-8">Overview</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-xs font-bold text-gray-400 uppercase">Ventas Totales</p>
+        <h3 class="text-4xl font-black text-slate-800 mt-2">${{ "{:,.2f}".format(sales) }}</h3>
+    </div>
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-xs font-bold text-gray-400 uppercase">Productos Activos</p>
+        <h3 class="text-4xl font-black text-indigo-600 mt-2">{{ prods }}</h3>
+    </div>
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-xs font-bold text-gray-400 uppercase">Alertas Stock</p>
+        <h3 class="text-4xl font-black text-red-500 mt-2">{{ low }}</h3>
+    </div>
+</div>
+{% endblock %}

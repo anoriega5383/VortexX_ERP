@@ -1,0 +1,14 @@
+# Ignorar base de datos (IMPORTANTE para seguridad)
+*.db
+*.sqlite
+*.sqlite3
+
+# Ignorar archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Ignorar carpetas de entornos virtuales
+venv/
+env/
+.env
+.vscode/

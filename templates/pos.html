@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex h-[80vh] gap-6" x-data="posSystem()">
+    <div class="w-2/3 flex flex-col">
+        <input x-model="search" @input.debounce="fetchProds()" placeholder="Buscar producto..." 
+               class="w-full p-4 text-lg border-2 border-indigo-100 rounded-xl shadow-sm mb-4 focus:border-indigo-500 focus:outline-none transition">
+        
+        <div class="flex-1 overflow-auto grid grid-cols-3 gap-4 content-start">
+            <template x-for="p in results">
+                <button @click="addToCart(p)" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-indigo-500 hover:shadow-md transition text-left group">
+                    <div class="font-bold text-slate-700 group-hover:text-indigo-600" x-text="p.name"></div>
+                    <div class="flex justify-between mt-2 text-sm">
+                        <span class="bg-gray-100 px-2 rounded text-gray-500" x-text="'Stock: '+p.stock"></span>
+                        <span class="font-bold text-slate-800" x-text="'$'+p.price"></span>
+                    </div>
+                </button>
+            </template>
+        </div>
+    </div>
+
+    <div class="w-1/3 bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden border border-gray-100">
+        <div class="p-4 bg-slate-900 text-white font-bold text-center tracking-wider">TICKET DE VENTA</div>
+        <div class="flex-1 overflow-auto p-4 space-y-2">
+            <template x-for="(item, idx) in cart">
+                <div class="flex justify-between items-center border-b border-gray-50 pb-2">
+                    <div>
+                        <div class="font-bold text-sm text-slate-700" x-text="item.name"></div>
+                        <div class="text-xs text-gray-400" x-text="item.qty + ' x $' + item.price"></div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-slate-800" x-text="'$' + (item.qty * item.price).toFixed(2)"></div>
+                        <button @click="cart.splice(idx, 1)" class="text-red-500 text-xs font-bold hover:underline">QUITAR</button>
+                    </div>
+                </div>
+            </template>
+            <div x-show="cart.length === 0" class="text-center text-gray-300 mt-10 font-bold">CARRITO VACÍO</div>
+        </div>
+        <div class="p-6 bg-gray-50 border-t border-gray-200">
+            <div class="flex justify-between text-2xl font-black text-slate-800 mb-4">
+                <span>TOTAL</span>
+                <span x-text="'$' + total.toFixed(2)"></span>
+            </div>
+            <button @click="checkout()" :disabled="cart.length===0" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                CONFIRMAR COBRO
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function posSystem() {
+    return {
+        search: '',
+        results: [],
+        cart: [],
+        get total() { return this.cart.reduce((sum, i) => sum + (i.price * i.qty), 0) },
+        
+        init() { this.fetchProds() },
+        
+        fetchProds() {
+            fetch('/api/search?q=' + this.search)
+                .then(r => r.json())
+                .then(data => this.results = data)
+        },
+        
+        addToCart(p) {
+            let item = this.cart.find(i => i.id === p.id);
+            if (item) {
+                if (item.qty < p.stock) item.qty++;
+                else alert('Stock máximo alcanzado');
+            } else {
+                this.cart.push({ ...p, qty: 1 });
+            }
+        },
+        
+        checkout() {
+            if (!confirm('¿Procesar venta?')) return;
+            fetch('/api/pay', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ items: this.cart })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Venta Exitosa. Ticket: ' + data.code);
+                    this.cart = [];
+                    this.fetchProds();
+                } else {
+                    alert('❌ ' + data.msg);
+                }
+            })
+        }
+    }
+}
+</script>
+{% endblock %}

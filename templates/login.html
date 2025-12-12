@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login VORTEX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 h-screen flex items-center justify-center">
+    <div class="bg-white p-10 rounded-2xl shadow-xl w-96">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-black text-slate-900 tracking-tighter">VORTEX</h1>
+            <p class="text-indigo-500 font-bold text-sm">ACCESS CONTROL</p>
+        </div>
+        <form method="POST">
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Usuario</label>
+                <input name="username" class="w-full border-2 border-gray-200 p-3 rounded-lg focus:outline-none focus:border-indigo-500 transition" required>
+            </div>
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Contraseña</label>
+                <input type="password" name="password" class="w-full border-2 border-gray-200 p-3 rounded-lg focus:outline-none focus:border-indigo-500 transition" required>
+            </div>
+            <button class="w-full bg-slate-900 text-white font-bold py-4 rounded-lg hover:bg-black transition shadow-lg">INGRESAR</button>
+        </form>
+        <p class="mt-6 text-center text-xs text-gray-400">Credenciales: admin / admin123</p>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <p class="mt-4 text-center text-red-500 text-sm font-bold">{{ messages[0] }}</p>
+            {% endif %}
+        {% endwith %}
+    </div>
+</body>
+</html>
