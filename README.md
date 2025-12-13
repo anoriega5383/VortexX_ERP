@@ -33,7 +33,7 @@ Una plataforma web integral para la gestión de inventarios, punto de venta (POS
     ```bash
     python run.py
     ```
-
+I
 4.  **Acceder:**
     * Web: `http://127.0.0.1:8080`
     * Usuario Demo: `admin`
